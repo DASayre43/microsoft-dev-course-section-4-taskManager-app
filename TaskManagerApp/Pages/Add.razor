@@ -1,0 +1,71 @@
+@page "/add"
+@inject TaskManagerApp.Services.TaskService TaskService
+@inject NavigationManager Nav
+
+@* <h3>Add Task</h3>
+
+<input placeholder="Task name" @bind="task.Name" />
+<br />
+
+<input type="color" @bind="task.Color" />
+<br />
+
+<input type="date" @bind="task.DueDate" />
+<br />
+
+<button @onclick="AddTask">Save</button>
+
+@code {
+    private Models.TaskItem task = new()
+    {
+        DueDate = DateTime.Today
+    };
+
+    private async Task AddTask()
+    {
+        task.order = TaskService.Tasks.Count;
+        await TaskService.AddTask(task);
+        Nav.NavigateTo("/");
+    }
+} *@
+
+<h3>Add Task</h3>
+
+<EditForm Model="task" OnValidSubmit="AddTask">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div>
+        <label>Task Name</label><br />
+        <InputText @bind-Value="task.Name" />
+        <ValidationMessage For="@(() => task.Name)" />
+    </div>
+
+    <div>
+        <label>Color</label><br />
+        <InputText type="color" @bind-Value="task.Color" />
+    </div>
+
+    <div>
+        <label>Due Date</label><br />
+        <InputDate @bind-Value="task.DueDate" />
+    </div>
+
+    <br />
+
+    <button type="submit">Save</button>
+    <button type="button" @onclick='() => Nav.NavigateTo("/")'>Cancel</button>
+</EditForm>
+
+@code {
+    private Models.TaskItem task = new()
+    {
+        DueDate = DateTime.Today
+    };
+
+    private async Task AddTask()
+    {
+        await TaskService.AddTask(task);
+        Nav.NavigateTo("/");
+    }
+}

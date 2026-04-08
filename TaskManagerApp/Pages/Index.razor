@@ -1,0 +1,137 @@
+ @* @page "/"
+@inject TaskManagerApp.Services.TaskService TaskService
+@inject NavigationManager Nav
+
+<h3>Tasks</h3>
+
+<head>
+    <link href="/css/main.css" rel="stylesheet" />
+</head>
+
+<button @onclick='() => Nav.NavigateTo("/add")'>Add Task</button>
+
+@if (TaskService.Tasks == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <ul>
+        @for (int i = 0; i < TaskService.Tasks.Count; i++)
+        {
+            var task = TaskService.Tasks[i];
+
+            <li style="background:@task.Color; padding:10px; margin:5px;">
+                <input type="checkbox" checked="@task.IsCompleted"
+                       @onchange="async _ => await TaskService.ToggleComplete(task)" />
+
+                <b>@task.Name</b> (Due: @task.DueDate.ToShortDateString())
+
+                <button @onclick="async () => await TaskService.MoveUp(i)">↑</button>
+                <button @onclick="async () => await TaskService.MoveDown(i)">↓</button>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await TaskService.LoadAsync();
+    }
+}  *@
+
+@page "/"
+@using TaskManagerApp.Services
+@inject TaskManagerApp.Services.TaskService TaskService
+@inject NavigationManager Nav
+
+<head>
+    <link href="/css/main.css" rel="stylesheet" />
+</head>
+
+<div class="container">
+    <div class="header">
+        <h1 class="header">My Tasks</h1>
+        <button @onclick='() => Nav.NavigateTo("/add")'>+ Add Task</button>
+    </div>
+
+    @if (TaskService.Tasks == null)
+    {
+        <p>Loading...</p>
+    }
+    else if (!TaskService.Tasks.Any())
+    {
+        <div class="empty-state">
+            <p>No tasks yet 👀</p>
+            <button @onclick='() => Nav.NavigateTo("/add")'>Create your first task</button>
+        </div>
+    }
+    else
+    {
+        <div class="task-list">
+            @for (int i = 0; i < TaskService.Tasks.Count; i++)
+            {
+                var task = TaskService.Tasks[i];
+                task.order = i;
+
+                
+                bool isOverdue = task.DueDate < DateTime.Today && !task.IsCompleted;
+                @if (isOverdue)
+                {
+                    <div class="notice">
+                        <span>Overdue</span>
+                        <b>@task.Name</b>
+                    </div>
+                }
+                <div class="task-card @(task.IsCompleted ? "completed" : "") @(isOverdue ? "overdue" : "")"
+                    @key="task.Id">
+
+                    <div class="task-left">
+                        <input type="checkbox"
+                            checked="@task.IsCompleted"
+                            @onchange="async _ => await TaskService.ToggleComplete(task)" />
+
+                        <div class="task-info">
+                            <span class="task-name">@task.Name</span>
+                            <span class="task-date">
+                                Due: @task.DueDate.ToShortDateString()
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="task-actions">
+                        <button @onclick="async () => await MoveUp(task.order)">↑</button>
+                        <button @onclick="async () => await MoveDown( task.order)">↓</button>
+                        <button @onclick="async () => await TaskService.Remove(task)">Delete</button>
+                    </div>
+
+                    <div class="task-color" style="background:@task.Color"></div>
+
+                   
+                </div>
+            }  
+        </div>
+    }
+</div>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await TaskService.LoadAsync();
+    }
+
+    private async Task MoveUp(int i)
+    {
+        Console.WriteLine($"Swapping {i} with {i - 1}");
+        await TaskService.MoveUp(i);
+        StateHasChanged();
+    }
+
+    private async Task MoveDown(int i)
+    {
+        Console.WriteLine($"Swapping {i} with {i - 1}");
+        await TaskService.MoveDown(i);
+        StateHasChanged();
+    }
+}

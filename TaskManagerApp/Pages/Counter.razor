@@ -1,0 +1,29 @@
+﻿@page "/counter"
+
+<PageTitle>Counter</PageTitle>
+
+<h1>Counter</h1>
+
+<p role="status">Current count: @currentCount</p>
+<button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
+
+@code {
+    private int currentCount = 0;
+
+    private void IncrementCount()
+    {
+        currentCount++;
+    }
+}
+ 
+@if (currentCount >= 7)   
+{
+    <h1>Join the Kaz-army Today</h1>
+    <img src="\images\Join the Kazarmy.png" />
+    <h3>Be a part of sompthing biger and much more explodey than yourself</h3>
+    <p>note both may change upon joining the Kaz-army</p> 
+    <br />
+    <p>poeple who join the kazarmy may or may not: be turned into a cat themed foam suit monster, get access to an all you can eat cat food buffet, lose their minds, be expected to use cat toys as weapons, be punished by Kazari for being anoying, be allowed 24hr cat naps weather and warfare permiting.</p>
+    <br />
+    <p>Kazari said Quote"Together we will finaly defeat all the power rangers, super sentie, kamen riders and other asorted multi colored riff raff that have plagued this world for far to long. also if we have the time I think I'll take over the american food industrie too"</p>
+}
